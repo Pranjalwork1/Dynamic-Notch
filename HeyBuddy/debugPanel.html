@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Hey Buddy Debug Panel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #1c1c1e; color: #f5f5f7; font-family: -apple-system, 'Segoe UI', system-ui, sans-serif; padding: 16px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
+  h2 { font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #0a84ff; color: #fff; }
+  .group { display: flex; flex-direction: column; gap: 6px; background: #2c2c2e; padding: 12px; border-radius: 12px; }
+  .group label { font-size: 11px; color: #a1a1a6; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { border: 0; border-radius: 8px; padding: 7px 10px; background: rgba(255,255,255,.1); color: #fff; font: inherit; cursor: pointer; font-weight: 600; font-size: 12px; }
+  button:hover { background: rgba(255,255,255,.18); }
+  button.on { background: #0a84ff; }
+  .chk { display: flex; align-items: center; justify-content: space-between; }
+  input[type=range] { width: 100%; accent-color: #0a84ff; }
+</style>
+</head>
+<body>
+  <h2>Hey Buddy Debug <span class="pill" id="curState">Disabled</span></h2>
+
+  <div class="group">
+    <label>Force State</label>
+    <div class="row" id="states">
+      <button data-s="Disabled">Disabled</button>
+      <button data-s="Idle">Idle</button>
+      <button data-s="Listening">Listening</button>
+      <button data-s="Thinking">Thinking</button>
+      <button data-s="Responding">Responding</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <label>UI Style</label>
+    <div class="row" id="styles">
+      <button data-st="hybrid">A+B Hybrid</button>
+      <button data-st="glow">Edge Glow</button>
+      <button data-st="island">Notch Island</button>
+      <button data-st="chip">Buddy Chip</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <label>Simulated Mic Level (<span id="micVal">35%</span>)</label>
+    <input type="range" id="micRange" min="0" max="100" value="35">
+  </div>
+
+  <div class="group">
+    <div class="chk"><span>Wake Word ("Hey Buddy")</span><input type="checkbox" id="wakeChk"></div>
+    <label>Wake Sensitivity (<span id="wakeSensVal">50%</span>)</label>
+    <input type="range" id="wakeSensRange" min="0" max="100" value="50">
+    <small id="wakeDiag" style="color:#a1a1a6;font-size:11px;line-height:1.5;white-space:pre-line;">Wake diagnostics: enable wake word</small>
+    <div class="chk"><span>False Triggers: <b id="falseCount">0</b></span><div class="row"><button id="falseAddBtn">+1 False</button><button id="falseResetBtn">Reset</button></div></div>
+  </div>
+
+  <div class="group">
+    <div class="chk"><span>Voice Replies (TTS)</span><input type="checkbox" id="ttsChk" checked></div>
+    <div class="chk"><span>Reduce Motion</span><input type="checkbox" id="reduceChk"></div>
+    <div class="chk"><span>Legacy Phase 1 Debug Bar</span><input type="checkbox" id="legacyChk"></div>
+  </div>
+
+  <div class="group">
+    <label>Gemini API Key (safeStorage)</label>
+    <div class="row">
+      <input type="password" id="geminiKey" placeholder="Paste Gemini API key" style="flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:0;background:#1c1c1e;color:#fff;font:inherit;">
+      <button id="saveKeyBtn" class="on">Save</button>
+    </div>
+    <small id="keyStatus" style="color:#a1a1a6;font-size:11px;">Not set</small>
+  </div>
+
+  <div class="row">
+    <button id="sampleBtn" class="on">Run Sample Question</button>
+    <button id="clearMemBtn">Clear Memory</button>
+    <button id="pttBtn">Toggle Ctrl+Alt+B</button>
+  </div>
+
+  <script src="debugPanel.js"></script>
+</body>
+</html>

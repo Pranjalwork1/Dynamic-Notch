@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Hey Buddy (Phase 1 Debug Overlay)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: -apple-system, 'Segoe UI', system-ui, sans-serif; color: #f5f5f7; overflow: hidden; user-select: none; }
+  .wrap { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-radius: 999px;
+    background: rgba(22, 22, 28, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; flex: none;
+    background: rgba(255, 255, 255, 0.12); color: #fff;
+  }
+  .badge[data-state="Listening"] { background: #0a84ff; }
+  .badge[data-state="Thinking"] { background: #bf5af2; }
+  .badge[data-state="Responding"] { background: #30d158; color: #0b1c0f; }
+  .badge[data-state="Idle"] { background: rgba(255, 255, 255, 0.16); }
+  #q {
+    flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
+    color: #fff; font-size: 15px;
+  }
+  #q::placeholder { color: rgba(255, 255, 255, 0.48); }
+  button {
+    border: 0; cursor: pointer; font: inherit; color: #fff;
+    border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  button:hover { background: rgba(255, 255, 255, 0.2); }
+  button.primary { background: #0a84ff; }
+  button.primary:hover { background: #2693ff; }
+  .card {
+    padding: 16px 18px; border-radius: 24px;
+    background: rgba(22, 22, 28, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card[hidden] { display: none; }
+  .q-bubble {
+    align-self: flex-end; max-width: 82%; padding: 8px 13px; border-radius: 16px;
+    background: rgba(10, 132, 255, 0.24); border: 1px solid rgba(10, 132, 255, 0.45);
+    font-size: 13.5px; color: #eaf4ff;
+  }
+  .ans-title { font-size: 15px; font-weight: 700; }
+  .ans-body { font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, 0.9); user-select: text; }
+  .debug {
+    font-size: 11px; color: rgba(255, 255, 255, 0.55);
+    display: flex; justify-content: space-between; gap: 10px;
+    padding: 0 6px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <form class="bar" id="form">
+      <span class="badge" id="stateBadge" data-state="Idle">Idle</span>
+      <input id="q" type="text" placeholder="Ask Buddy… (Enter to send, Esc to cancel)" autocomplete="off" spellcheck="false">
+      <button type="submit" class="primary" id="sendBtn">Ask</button>
+      <button type="button" id="closeBtn" title="Dismiss (Esc)">✕</button>
+    </form>
+    <div class="card" id="card" hidden>
+      <div class="q-bubble" id="qText"></div>
+      <div class="ans-title" id="ansTitle"></div>
+      <div class="ans-body" id="ansBody"></div>
+    </div>
+    <div class="debug">
+      <span id="transInfo">Phase 1 Debug Overlay · Ctrl+Alt+B</span>
+      <span id="errInfo"></span>
+    </div>
+  </div>
+  <script src="debugOverlay.js"></script>
+</body>
+</html>

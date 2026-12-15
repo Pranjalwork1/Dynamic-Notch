@@ -1,0 +1,121 @@
+@property --a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+
+.glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s cubic-bezier(.28, .11, .32, 1);
+}
+
+.glow.active {
+  opacity: calc(0.55 + var(--lv, 0.35) * 0.45);
+  transition: opacity 0.55s cubic-bezier(.28, .11, .32, 1);
+}
+
+/* Crisp inner Apple Intelligence rim + wide inward luminous bloom */
+.glow::before,
+.glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from var(--a),
+    #ff375f,
+    #ff9f0a,
+    #ffd60a,
+    #30d158,
+    #40c8e0,
+    #0a84ff,
+    #bf5af2,
+    #ff375f
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: spin 5s linear infinite;
+}
+
+.glow::before {
+  padding: 3px;
+  filter: blur(1px);
+  opacity: 0.92;
+}
+
+.glow::after {
+  inset: -10px;
+  padding: 36px;
+  filter: blur(26px);
+  opacity: 0.88;
+}
+
+/* Soft drifting corner ambient light blooms */
+.glow i {
+  position: absolute;
+  width: 38%;
+  height: 46%;
+  filter: blur(56px);
+  opacity: 0.44;
+  animation: dr 6.5s ease-in-out infinite alternate;
+}
+
+.glow i:nth-child(1) {
+  left: -10%;
+  top: -12%;
+  background: radial-gradient(#bf5af2, transparent 70%);
+}
+.glow i:nth-child(2) {
+  right: -10%;
+  top: -12%;
+  background: radial-gradient(#ff9f0a, transparent 70%);
+  animation-delay: -2s;
+}
+.glow i:nth-child(3) {
+  left: -10%;
+  bottom: -12%;
+  background: radial-gradient(#0a84ff, transparent 70%);
+  animation-delay: -4s;
+}
+.glow i:nth-child(4) {
+  right: -10%;
+  bottom: -12%;
+  background: radial-gradient(#ff375f, transparent 70%);
+  animation-delay: -1s;
+}
+
+@keyframes spin {
+  to { --a: 360deg; }
+}
+
+@keyframes dr {
+  to { transform: translate(24px, 16px) scale(1.16); }
+}
+
+body[data-reduce="1"] .glow::before,
+body[data-reduce="1"] .glow::after,
+body[data-reduce="1"] .glow i {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow::before,
+  .glow::after,
+  .glow i {
+    animation: none !important;
+  }
+}

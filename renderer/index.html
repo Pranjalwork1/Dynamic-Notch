@@ -1,0 +1,806 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: file:; media-src 'self' file:">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="hid">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Music logo shown in the notch while something plays: a pink gradient tile with a beamed pair of notes -->
+      <symbol id="musicLogo" viewBox="0 0 24 24">
+        <defs>
+          <linearGradient id="mlG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff7a93" />
+            <stop offset="1" stop-color="#ff2d55" />
+          </linearGradient>
+        </defs>
+        <rect width="24" height="24" rx="6" fill="url(#mlG)" />
+        <path d="M9.2 17.1V8.3l7-1.6v8.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"
+          stroke-linejoin="round" />
+        <ellipse cx="7.7" cy="17.3" rx="2" ry="1.6" fill="#fff" />
+        <ellipse cx="14.7" cy="15.4" rx="2" ry="1.6" fill="#fff" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="island" class="collapsed hidden">
+    <i class="ear l"></i><i class="ear r"></i>
+    <div class="glass">
+      <canvas id="notchSnow" aria-hidden="true"></canvas>
+      <div class="xmas-hat" aria-hidden="true">
+        <svg viewBox="0 0 36 30"><path d="M5 22C7 11 16 4 26 7c2 .6 4 3 3 6-4-1-6 1-7 4l-17 5z" fill="#e63946"/><circle cx="29" cy="11" r="3.4" fill="#fff"/><rect x="3" y="20.5" width="21" height="5" rx="2.5" fill="#fff"/></svg>
+      </div>
+      <!-- Incoming call: the notch grows into a banner (picture, name, red Decline, green Accept), like the iPhone's Dynamic Island -->
+      <div class="incoming" id="ring" role="alertdialog" aria-label="Incoming call" aria-hidden="true">
+        <div class="av ring-av" id="ringAv"><span id="ringIni"></span><svg class="who" id="ringWho" viewBox="0 0 24 24"
+            aria-hidden="true"></svg><i class="app-badge" id="ringBadge"><svg id="ringBadgeIc" viewBox="0 0 24 24"
+              aria-hidden="true"></svg></i></div>
+        <div class="ring-txt">
+          <div class="ring-name" id="ringName">Unknown caller</div>
+          <div class="ring-sub" id="ringSub">Audio…</div>
+        </div>
+        <button class="rbtn dec" id="ringDecline" aria-label="Decline"><svg id="ringDecIc" viewBox="0 0 24 24"
+            aria-hidden="true"></svg></button>
+        <button class="rbtn acc" id="ringAccept" aria-label="Accept"><svg id="ringAccIc" viewBox="0 0 24 24"
+            aria-hidden="true"></svg></button>
+      </div>
+      <!-- Agent permission request: compact Apple Dynamic Island banner (Deny / Allow) without expanding the full notch -->
+      <div class="asking-banner" id="askBanner" role="alertdialog" aria-label="Permission request" aria-hidden="true">
+        <div class="ask-b-av" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5" />
+            <line x1="12" y1="19" x2="20" y2="19" />
+          </svg>
+          <span class="ask-b-q" id="askBannerCount" hidden></span>
+        </div>
+        <div class="ask-b-txt" id="askBannerInfo" title="Click to view full request">
+          <div class="ask-b-title" id="askBannerTitle">An agent wants to use a tool</div>
+          <div class="ask-b-sub" id="askBannerDetail"></div>
+        </div>
+        <button class="rbtn ask-deny" id="askBannerDeny" aria-label="Deny" title="Deny"><svg viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" />
+          </svg></button>
+        <button class="rbtn ask-allow" id="askBannerAllow" aria-label="Allow" title="Allow"><svg viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path d="M5.5 12.5l4.5 4.5 8.5-9.5" fill="none" stroke="currentColor" stroke-width="2.6"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg></button>
+      </div>
+      <!-- 1-Click Meeting Join: compact Apple Dynamic Island banner 5 min before a calendar meeting -->
+      <div class="meet-banner" id="meetBanner" role="alertdialog" aria-label="Upcoming meeting" aria-hidden="true">
+        <div class="meet-b-av" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <rect x="2.5" y="6" width="13.5" height="12" rx="3" />
+            <path d="M17.5 10l4-2.5v9l-4-2.5z" />
+          </svg>
+        </div>
+        <div class="meet-b-txt">
+          <div class="meet-b-title" id="meetBannerTitle">Meeting</div>
+          <div class="meet-b-sub" id="meetBannerSub">Starting soon</div>
+        </div>
+        <button class="rbtn meet-dismiss" id="meetBannerDismiss" aria-label="Dismiss" title="Dismiss"><svg
+            viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" />
+          </svg></button>
+        <button class="meet-join" id="meetBannerJoin">Join</button>
+      </div>
+      <header class="bar">
+        <nav class="nav l" id="navL" aria-label="Sections"></nav>
+        <!-- Collapsed notch, like a Live Activity: something at the leading edge, something at the trailing edge, the middle stays clear -->
+        <div class="notch" id="notch">
+          <!-- The buddy: always on the notch, in the middle where the camera sits on a real island. Drawn from buddy_v2 (cream capsule, thin black rim, two eyes); the eyes blink (see styles.css and renderer.js) -->
+          <div class="buddy" id="buddy" aria-hidden="true">
+            <svg viewBox="0 0 1198 756" focusable="false">
+              <path d="M150 0H1048A150 378 0 0 1 1048 756H150A150 378 0 0 1 150 0Z" fill="#f3f1e8" />
+              <path d="M207 55.5H986A142.5 323.5 0 0 1 986 702.5H207A142.5 323.5 0 0 1 207 55.5Z" fill="none"
+                stroke="#000" stroke-width="15" />
+              <g class="b-eye">
+                <rect x="238" y="175" width="299" height="418" rx="149.5" fill="#fff" />
+                <ellipse cx="387" cy="383.5" rx="91.5" ry="150" fill="#000" />
+              </g>
+              <g class="b-eye">
+                <rect x="657" y="175" width="299" height="418" rx="149.5" fill="#fff" />
+                <ellipse cx="806" cy="383.5" rx="91.5" ry="150" fill="#000" />
+              </g>
+            </svg>
+          </div>
+          <div class="lead">
+            <svg class="art" id="notchLogo" role="img" aria-label="Music" hidden>
+              <use href="#musicLogo" />
+            </svg>
+            <svg class="glyph" id="notchGlyph" viewBox="0 0 24 24" aria-hidden="true" hidden></svg>
+            <span class="pie" id="chgPie" role="img" aria-label="Battery level" hidden><i></i></span>
+            <div class="call-timer" id="callTimer" hidden>0:00</div>
+          </div>
+          <div class="mini-text" id="miniText" hidden></div>
+          <div class="trail">
+            <span class="greet-text" id="greetText" hidden></span>
+            <div class="hud-pill" id="hudPill" hidden aria-hidden="true">
+              <div class="hud-track"><i id="hudFill"></i></div><span class="hud-val" id="hudVal">0%</span>
+            </div>
+            <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mini-timer" id="miniTimer" hidden></div>
+            <div class="chg" id="chgPct" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13.2 2 4.5 13.6h6.1L9.8 22l9.7-12.2h-6.3z" />
+              </svg>
+              <b id="chgNum">0%</b>
+            </div>
+            <svg class="badge mic" id="badgeMic" viewBox="0 0 24 24" aria-label="Microphone muted" hidden></svg>
+            <svg class="badge awake" id="badgeAwake" viewBox="0 0 24 24" aria-label="Keeping the screen awake"
+              hidden></svg>
+          </div>
+        </div>
+        <nav class="nav r" id="navR" aria-label="Quick actions"></nav>
+      </header>
+
+      <div class="hb-notch" id="hbNotch" hidden>
+        <div class="hb-n-head">
+          <div class="hb-n-ev"><i class="l"></i><i class="r"></i></div>
+          <div class="hb-n-mid" id="hbNMid">Listening…</div>
+          <span class="hb-n-wv" id="hbNWv"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="hb-n-ans" id="hbNAns" hidden></div>
+        <div class="hb-n-src" id="hbNSrc" hidden><span>3 sources</span><span>Web</span></div>
+      </div>
+
+      <div class="panel">
+        <section class="tab" id="tab-home">
+          <div class="cards bento-top" id="homeCards">
+            <div class="card call bento-hero" id="callCard" hidden>
+              <div class="call-top">
+                <div class="av" id="callAv"><span id="callIni"></span><svg class="who" id="callWho" viewBox="0 0 24 24"
+                    aria-hidden="true"></svg></div>
+                <div class="call-who">
+                  <div class="next" id="callName">Call</div>
+                  <div class="sub" id="callSub">Microphone in use</div>
+                </div>
+              </div>
+              <div class="callbtns">
+                <button id="callMute" class="cbtn" aria-label="Mute microphone"><i><svg id="callMuteIc"
+                      viewBox="0 0 24 24" aria-hidden="true"></svg></i><span id="callMuteL">Mute</span></button>
+                <button id="callOpen" class="cbtn" aria-label="Open the call in its app"><i><svg id="callOpenIc"
+                      viewBox="0 0 24 24" aria-hidden="true"></svg></i><span>Open</span></button>
+                <button id="hangUp" class="cbtn end" aria-label="End call"><i><svg id="callEndIc" viewBox="0 0 24 24"
+                      aria-hidden="true"></svg></i><span>End</span></button>
+              </div>
+            </div>
+            <div class="card media bento-hero">
+              <div class="media-head">
+                <img class="art big" id="mediaArt" src="../assets/icon.png" alt="Dynamic Notch">
+                <div class="meta">
+                  <div class="title" id="title"><span class="mq">Nothing playing</span></div>
+                  <div class="artist" id="artist">Play something to see it here</div>
+                  <div class="lyric" id="lyric" hidden></div>
+                </div>
+                <div class="apps" id="apps" hidden></div>
+              </div>
+              <div class="media-prog">
+                <div class="bar-t" id="mediaBar" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100"
+                  aria-valuenow="0">
+                  <div id="fill"></div>
+                </div>
+                <div class="media-times"><span id="mediaElapsed">0:00</span><span id="mediaRemain">-0:00</span></div>
+              </div>
+              <div class="controls">
+                <button id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 5v14L9.5 12zM6 5v14" />
+                  </svg></button>
+                <button id="toggle" class="main" aria-label="Play or pause"></button>
+                <button id="next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 5v14l9.5-7zM18 5v14" />
+                  </svg></button>
+                <button class="soft aud-out" id="audOutput" title="Choose where sound plays"><svg viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z" />
+                  </svg><span id="audDeviceName">Sound</span></button>
+              </div>
+            </div>
+            <div class="card agent-usage" id="agentUsageCard" hidden>
+              <div class="card-h"><svg class="ci purple" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="3" />
+                  <path d="M7 10l3 2-3 2M12 15h5" />
+                </svg><b>AI Agent Usage</b></div>
+              <div class="usage-bars">
+                <div class="usage-row"><span>Codex</span>
+                  <div class="ubar"><i id="codexBar" style="width: 28%"></i></div><small id="codexVal">28%</small>
+                </div>
+                <div class="usage-row"><span>Antigravity</span>
+                  <div class="ubar"><i id="antigravityBar" style="width: 14%"></i></div><small
+                    id="antigravityVal">14%</small>
+                </div>
+              </div>
+            </div>
+            <div class="card agenda bento-cal">
+              <div class="cal-date"><span class="cal-dow" id="calDow">TODAY</span><b class="cal-dom" id="calDom">--</b>
+              </div>
+              <div class="next" id="nextEvent">No events coming up</div>
+              <div class="sub" id="calHint">See your next event here.</div>
+              <button class="cal-link" id="calConnect">Connect Calendar</button>
+            </div>
+            <div class="card timer bento-timer">
+              <button class="card-h link" id="timerOpen" aria-label="Open Timer"><svg class="ci orange"
+                  viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="13" r="8" />
+                  <path d="M12 9v4l3 2M9 2h6" />
+                </svg><b>Timer</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" />
+                </svg></button>
+              <div class="timer-face" id="homeTimePreview">25:00</div>
+              <div class="chips" id="homeChips"><button data-m="5">5</button><button data-m="10">10</button><button
+                  data-m="15">15</button><button data-m="focus" class="wide" hidden>Focus 25m</button></div>
+              <div class="run" id="homeRun" hidden>
+                <div class="big" id="homeTime">00:00</div>
+                <div class="runbtns"><button id="homePause">Pause</button><button id="homeStop">Stop</button></div>
+              </div>
+            </div>
+            <div class="weather-box bento-weather" id="weatherBox">
+              <div class="w-ask" id="weatherAsk">
+                <svg class="w-sun" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.5" fill="#ffd60a" />
+                  <path
+                    d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"
+                    stroke="#ffd60a" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <div class="w-ask-txt"><b>Weather</b><small>Allow location?</small></div>
+                <div class="w-ask-btns">
+                  <button id="weatherAllow" class="w-btn allow">Allow</button>
+                  <button id="weatherDeny" class="w-btn">Off</button>
+                </div>
+              </div>
+              <button class="w-off" id="weatherOff" hidden title="Open Settings to allow location">
+                <span>Weather off</span><small>Allow in Settings ›</small>
+              </button>
+              <div class="w-live" id="weatherLive" hidden title="Click to refresh weather">
+                <div class="w-top"><span class="w-city" id="weatherCity">--</span>
+                  <div class="w-ic" id="weatherIcon"></div>
+                </div>
+                <div class="w-temp" id="weatherTemp">--°</div>
+                <div class="w-cond" id="weatherCond">--</div>
+                <div class="w-stats"><span id="weatherWind">-- km/h</span><span id="weatherPrecip">--%</span><span
+                    id="weatherHum">--%</span></div>
+              </div>
+            </div>
+            <div class="cc-box bento-cc" id="homeActions">
+              <button class="cc-btn" id="wifiBtn" title="Wi-Fi networks" aria-label="Wi-Fi"><svg viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" fill="none" stroke="currentColor"
+                    stroke-width="2.1" stroke-linecap="round" />
+                </svg><span id="wifi" hidden>Not connected</span></button>
+              <button class="cc-btn" id="btBtn" title="Bluetooth devices" aria-label="Bluetooth"><svg
+                  viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6.5 7l10 10-4.5 4V3l4.5 4-10 10" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg></button>
+              <button class="cc-btn on" id="micBtn" title="Mute microphone" aria-label="Mic"><svg viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg></button>
+              <button class="cc-btn" id="awakeBtn" title="Keep awake" aria-label="Keep awake"><svg viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg></button>
+              <span id="batt" hidden>--</span><span id="homeShortcuts" hidden></span>
+            </div>
+          </div>
+          <div class="dls" id="dlRow" hidden></div>
+          <div class="bento-bottom">
+            <div class="launcher-box" id="launcherBox">
+              <div class="launcher-dock" id="launcherDock"></div>
+              <div class="launcher-nav">
+                <button id="launchPrev" class="lnav" aria-label="Previous set" hidden><svg viewBox="0 0 24 24">
+                    <path d="M15 6l-6 6 6 6" />
+                  </svg></button>
+                <span id="launchSet" class="lset" hidden>Set 1 of 1</span>
+                <button id="launchNext" class="lnav" aria-label="Next set" hidden><svg viewBox="0 0 24 24">
+                    <path d="M9 6l6 6-6 6" />
+                  </svg></button>
+                <div class="launcher-dots" id="launcherDots" hidden></div>
+                <button id="launchAllBtn" class="soft lall">All Apps ›</button>
+              </div>
+            </div>
+            <div class="apple-slider bri">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+              </svg>
+              <input type="range" id="briRange" min="5" max="100" aria-label="Brightness">
+              <b class="num" id="briVal">n/a</b>
+            </div>
+            <div class="apple-slider vol">
+              <button id="volMute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 9v6h4l5 4V5L8 9z" />
+                  <path d="M16 9a4 4 0 0 1 0 6" />
+                </svg></button>
+              <input type="range" id="volRange" min="0" max="100" aria-label="Volume">
+              <b class="num" id="volVal">n/a</b>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab" id="tab-wide">
+          <div class="wrow">
+            <div class="wc wmusic">
+              <div class="wmusic-head">
+                <img class="art" id="wArt" src="../assets/icon.png" alt="Dynamic Notch">
+                <div class="meta">
+                  <div class="wt" id="wTitle"><span class="mq">Nothing playing</span></div>
+                  <div class="wa" id="wArtist">Play something to see it here</div>
+                  <div class="lyric" id="wLyric" hidden></div>
+                </div>
+              </div>
+              <div class="media-prog wprog">
+                <div class="bar-t" id="wBar" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100"
+                  aria-valuenow="0">
+                  <div id="wFill"></div>
+                </div>
+                <div class="media-times"><span id="wElapsed">0:00</span><span id="wRemain">-0:00</span></div>
+              </div>
+              <div class="controls wctl">
+                <button id="wPrev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 5v14L9.5 12zM6 5v14" />
+                  </svg></button>
+                <button id="wToggle" class="main" aria-label="Play or pause"></button>
+                <button id="wNext" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 5v14l9.5-7zM18 5v14" />
+                  </svg></button>
+                <button class="soft aud-out waud" id="wAudOutput" title="Choose where sound plays"
+                  aria-label="Audio output"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z" />
+                  </svg></button>
+              </div>
+            </div>
+            <div class="wc wmirror">
+              <video id="wCam" autoplay muted playsinline></video>
+              <div class="wmirror-vf" aria-hidden="true">
+                <i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
+                <svg class="wmirror-ico" viewBox="0 0 24 24">
+                  <path
+                    d="M4 8a2 2 0 0 1 2-2h2.2l1.2-1.6A1.5 1.5 0 0 1 10.6 4h2.8a1.5 1.5 0 0 1 1.2.4L15.8 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+                  <circle cx="12" cy="12.5" r="3.2" />
+                </svg>
+              </div>
+              <button id="wCamBtn" class="soft"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M4 8a2 2 0 0 1 2-2h2.2l1.2-1.6A1.5 1.5 0 0 1 10.6 4h2.8a1.5 1.5 0 0 1 1.2.4L15.8 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+                  <circle cx="12" cy="12.5" r="3.2" />
+                </svg><span>Mirror</span></button>
+            </div>
+            <div class="weather-box wweather" id="wWeatherBox">
+              <div class="w-ask" id="wWeatherAsk">
+                <svg class="w-sun" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.5" fill="#ffd60a" />
+                  <path
+                    d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"
+                    stroke="#ffd60a" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <div class="w-ask-txt"><b>Weather</b><small>Allow location?</small></div>
+                <div class="w-ask-btns">
+                  <button id="wWeatherAllow" class="w-btn allow">Allow</button>
+                  <button id="wWeatherDeny" class="w-btn">Off</button>
+                </div>
+              </div>
+              <button class="w-off" id="wWeatherOff" hidden title="Open Settings to allow location">
+                <span>Weather off</span><small>Allow in Settings ›</small>
+              </button>
+              <div class="w-live" id="wWeatherLive" hidden title="Click to refresh weather">
+                <div class="w-top"><span class="w-city" id="wWeatherCity">--</span>
+                  <div class="w-ic" id="wWeatherIcon"></div>
+                </div>
+                <div class="w-temp" id="wWeatherTemp">--°</div>
+                <div class="w-cond" id="wWeatherCond">--</div>
+                <div class="w-stats"><span id="wWeatherRange">--</span></div>
+              </div>
+            </div>
+            <div class="wc wcal">
+              <div class="card-h"><svg class="ci red" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="16" rx="3" />
+                  <path d="M3 10h18M8 3v4M16 3v4" />
+                </svg><b id="wDow"></b></div>
+              <div class="wday" id="wDay"></div>
+              <div class="wcal-foot">
+                <div class="wsub" id="wEvt">No events today</div>
+                <button class="cal-link" id="wCalConnect">Connect Calendar</button>
+              </div>
+            </div>
+            <div class="wc wnotes" id="wNotesCard">
+              <div class="card-h"><svg class="ci yellow" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7" />
+                </svg><b>Notes</b></div>
+              <div class="wn" id="wNoteText">Start writing…</div>
+              <button class="wn-add" id="wNotes" aria-label="Open Scratchpad">+ New Note</button>
+            </div>
+            <div class="wc wtimer">
+              <button class="card-h link" id="wTimerOpen" aria-label="Open Timer"><svg class="ci orange"
+                  viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="13" r="8" />
+                  <path d="M12 9v4l3 2M9 2h6" />
+                </svg><b>Timer</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" />
+                </svg></button>
+              <button class="rw" id="wGo" aria-label="Start or pause timer">
+                <svg viewBox="0 0 80 80" class="ring" aria-hidden="true">
+                  <circle cx="40" cy="40" r="34" class="trk" />
+                  <circle cx="40" cy="40" r="34" class="prog" id="wRing" stroke-dasharray="213.6"
+                    stroke-dashoffset="0" />
+                </svg>
+                <div class="rt" id="wTime">25:00</div>
+              </button>
+              <div class="wchips" id="wChips"><button data-m="5">5</button><button data-m="10">10</button><button
+                  data-m="15">15</button></div>
+            </div>
+            <div class="wc wtodo">
+              <div class="card-h"><svg class="ci blue" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12l4 4 10-10" />
+                </svg><b>To-dos</b></div>
+              <div class="wl" id="wTodos"></div>
+              <button class="wtodo-add" id="wAddTodo">+ Add To-do</button>
+            </div>
+          </div>
+          <div class="wbottom">
+            <div class="launcher-box" id="wLauncherBox">
+              <div class="launcher-dock" id="wLauncherDock"></div>
+              <div class="launcher-nav">
+                <button id="wLaunchAllBtn" class="soft lall">All Apps ›</button>
+              </div>
+            </div>
+            <div class="cc-box wcc" id="wCcBox">
+              <button class="cc-btn" id="wWifiBtn" title="Wi-Fi networks" aria-label="Wi-Fi"><svg viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" fill="none" stroke="currentColor"
+                    stroke-width="2.1" stroke-linecap="round" />
+                </svg></button>
+              <button class="cc-btn" id="wBtBtn" title="Bluetooth devices" aria-label="Bluetooth"><svg
+                  viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6.5 7l10 10-4.5 4V3l4.5 4-10 10" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg></button>
+              <button class="cc-btn on" id="wMicBtn" title="Mute microphone" aria-label="Mic"><svg viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg></button>
+              <button class="cc-btn" id="wAwakeBtn" title="Keep awake" aria-label="Keep awake"><svg viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg></button>
+            </div>
+            <div class="apple-slider bri">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+              </svg>
+              <input type="range" id="wBriRange" min="5" max="100" aria-label="Brightness">
+              <b class="num" id="wBriVal">n/a</b>
+            </div>
+            <div class="apple-slider vol">
+              <button id="wVolMute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 9v6h4l5 4V5L8 9z" />
+                  <path d="M16 9a4 4 0 0 1 0 6" />
+                </svg></button>
+              <input type="range" id="wVolRange" min="0" max="100" aria-label="Volume">
+              <b class="num" id="wVolVal">n/a</b>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab" id="tab-grid">
+          <div class="grid" id="gridTiles"></div>
+          <div class="dots" id="gridDots"></div>
+        </section>
+        <section class="tab" id="tab-tray">
+          <div class="hint" id="trayHint">Drop files or links here. They stay until you quit; your originals aren't
+            touched.</div>
+          <div class="tray-actions" id="trayActions">
+            <button id="trayZip" class="pill" title="Zip all files in Tray">Zip all</button>
+            <button id="trayPdf" class="pill" title="Merge PDFs and images into one PDF">Merge to PDF</button>
+          </div>
+          <div class="preview" id="trayPrev"></div>
+          <div class="more" id="trayMore" hidden></div>
+          <div class="items" id="trayItems"></div>
+        </section>
+        <section class="tab" id="tab-notes">
+          <div class="toolbar" id="noteTools">
+            <button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button
+              data-cmd="underline"><u>U</u></button>
+            <button data-size="-1">A&minus;</button><button data-size="1">A+</button>
+            <button class="sw" data-color="#ffffff" style="background:#fff" aria-label="White"></button><button
+              class="sw" data-color="#ffb020" style="background:#ffb020" aria-label="Amber"></button>
+            <button class="sw" data-color="#ff6b8a" style="background:#ff6b8a" aria-label="Pink"></button><button
+              class="sw" data-color="#5ac8fa" style="background:#5ac8fa" aria-label="Blue"></button>
+          </div>
+          <div id="noteBody" contenteditable="true" spellcheck="false"></div>
+        </section>
+        <section class="tab" id="tab-clips"><input id="clipSearch" type="text"
+            placeholder="Search clipboard. Return copies the first match" maxlength="80" spellcheck="false"
+            aria-label="Search clipboard">
+          <div class="hint" id="clipHint">Copy something and it shows up here. Pin the ones to keep: pins (up to 20) are
+            saved, the rest are not.</div>
+          <div class="items" id="clipItems"></div>
+        </section>
+        <section class="tab" id="tab-timer">
+          <div class="modes" id="modes"><button data-mode="timer">Timer</button><button
+              data-mode="pomo">Pomodoro</button><button data-mode="stop">Stopwatch</button></div>
+          <div class="big-time" id="bigTime">00:00</div>
+          <div class="phase" id="phase"></div>
+          <div class="chips" id="presets"><button data-m="5">5m</button><button data-m="10">10m</button><button
+              data-m="15">15m</button><button data-m="25">25m</button></div>
+          <div class="chips"><button id="tmGo" class="solid">Start</button><button id="tmReset">Reset</button></div>
+        </section>
+        <section class="tab" id="tab-calendar">
+          <div class="daycol">
+            <div class="dow-big" id="calDow"></div>
+            <div class="day-big" id="calDay"></div>
+            <div class="items" id="evList"></div>
+            <div class="evadd"><input id="evTitle" placeholder="Event or reminder" maxlength="80"><input id="evWhen"
+                type="datetime-local"><button id="evAdd">Add</button></div>
+          </div>
+          <div class="calcol">
+            <div class="cal-head"><span id="calTitle"></span><span class="navs"><button id="evConnect" class="linkbtn"
+                  title="Connect a calendar or reminders feed">Connect</button><button id="calPrev"
+                  aria-label="Previous month">&lsaquo;</button><button id="calNext"
+                  aria-label="Next month">&rsaquo;</button></span></div>
+            <div class="cal" id="calGrid"></div>
+          </div>
+        </section>
+        <section class="tab" id="tab-mirror"><video id="cam" autoplay muted playsinline></video>
+          <div class="hint" id="camMsg"></div><button id="camOff" class="soft">Turn camera off</button>
+        </section>
+        <section class="tab" id="tab-stats">
+          <div class="stat"><span>CPU</span>
+            <div class="meter">
+              <div id="cpuBar"></div>
+            </div><b id="cpuVal">--</b>
+          </div>
+          <div class="stat"><span>Memory</span>
+            <div class="meter">
+              <div id="memBar"></div>
+            </div><b id="memVal">--</b>
+          </div>
+          <div class="stat"><span>Disk</span>
+            <div class="meter">
+              <div id="diskBar"></div>
+            </div><b id="diskVal">--</b>
+          </div>
+          <div class="stat"><span>Network</span>
+            <div class="net" id="netVal">--</div>
+          </div>
+        </section>
+        <section class="tab" id="tab-wallpapers">
+          <div class="wp-head">
+            <span class="wp-title">Wallpapers</span>
+            <div class="wp-status-right">
+              <span class="wp-timer-pill" id="wpTimerPill" hidden><i class="wp-ring"></i><span
+                  id="wpTimerTxt">25:00</span></span>
+              <span class="wp-clock" id="wpClock"></span>
+            </div>
+          </div>
+          <div class="wp-carousel" id="wpCarousel">
+            <div class="wp-item wp-add-item" id="wpAddCard" role="button" tabindex="0"
+              title="Add your own picture or video">
+              <span class="wp-item-title">Add your own</span>
+              <div class="wp-thumb wp-add-box">
+                <span class="wp-plus">+</span>
+              </div>
+              <span class="wp-item-sub">Picture or video</span>
+            </div>
+          </div>
+          <div class="wp-foot">
+            <div class="wp-cur">
+              <i class="wp-dot-live" id="wpActiveDot"></i>
+              <span class="wp-cur-name" id="wpCurName">Your Windows wallpaper</span>
+              <span class="wp-cur-hint">Drag a picture to move it</span>
+            </div>
+            <div class="wp-actions">
+              <button class="wp-pill" id="wpNextBtn" title="Switch to next wallpaper">Next</button>
+              <button class="wp-pill" id="wpShuffleBtn">Shuffle</button>
+              <button class="wp-pill" id="wpStopBtn" disabled>Stop</button>
+              <button class="wp-pill" id="wpLibBtn">Library</button>
+            </div>
+          </div>
+          <div class="wp-dots" id="wpDots"></div>
+        </section>
+        <section class="tab" id="tab-trackpad">
+          <div class="tp-head">
+            <span class="wp-title">Trackpad</span>
+            <span class="wp-clock" id="tpClock"></span>
+          </div>
+          <div class="tp-body">
+            <div class="tp-qr-box" id="tpQr"></div>
+            <div class="tp-info">
+              <div class="tp-title">Your phone is the trackpad</div>
+              <div class="tp-sub">Scan with the phone's camera. Move, click, scroll and pinch, type, play music, flip slides, and see this screen live.</div>
+              <div class="tp-seg">
+                <button class="tp-seg-btn on" id="tpWifiBtn">Same Wi-Fi</button>
+                <button class="tp-seg-btn" id="tpAnyBtn">Any network</button>
+              </div>
+              <div class="tp-stat"><i class="wp-dot-live" id="tpDot"></i><span id="tpStatTxt">Starting…</span></div>
+              <div class="tp-url" id="tpUrl"></div>
+              <div class="tp-actions">
+                <button class="wp-pill" id="tpToggleBtn">Stop</button>
+                <button class="wp-pill" id="tpCopyBtn">Copy link</button>
+                <button class="wp-pill" id="tpHelpBtn">Phone can't open it?</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="tab" id="tab-settings">
+          <div class="col">
+            <label>Appearance <select id="setLook">
+                <option value="black">Black</option>
+                <option value="glass">Glass</option>
+              </select></label>
+            <label>Layout <select id="setLayout">
+                <option value="compact">Compact</option>
+                <option value="elongated">Elongated</option>
+              </select></label>
+            <label>Size <select id="setSize">
+                <option value="small">Small</option>
+                <option value="medium">Medium</option>
+                <option value="large">Large</option>
+              </select></label>
+            <label>Open with <select id="setMode">
+                <option value="click">Click</option>
+                <option value="hover">Hover</option>
+              </select></label>
+            <label>Hover delay <span class="rng"><input type="range" id="setDelay" min="0.1" max="0.5" step="0.1"><b
+                  id="delayVal"></b></span></label>
+            <label>Screen <select id="setDisplay"></select></label>
+            <label>Quick copy folder <span class="rng folder"><b id="dropName">Desktop</b><button
+                  id="dropPick">Choose</button></span></label>
+            <label>Hide the notch when idle <input type="checkbox" class="sw" id="setHide"></label>
+            <label>While playing <select id="setMusicNotch">
+                <option value="stay">Stay visible</option>
+                <option value="announce">Announce &amp; hide</option>
+              </select></label>
+            <label>Show CPU and memory when idle <input type="checkbox" class="sw" id="setStats"></label>
+            <label>Open at login <input type="checkbox" class="sw" id="setLogin"></label>
+            <label>Keep awake (Ctrl+Alt+A) <input type="checkbox" class="sw" id="setAwake"></label>
+          </div>
+          <div class="col">
+            <div class="grp">Activities</div>
+            <label class="inl">Christmas &amp; Snow <input type="checkbox" class="sw" id="setXmas"></label>
+            <label class="inl">Show lyrics <input type="checkbox" class="sw" id="setLyrics"></label>
+            <label class="inl">Music from <select id="setMusic">
+                <option value="all">All apps</option>
+                <option value="only">Only these apps</option>
+              </select></label>
+            <div class="apps-pick" id="musicApps" hidden></div>
+            <div class="grp">Calendar and reminders</div>
+            <div class="upd"><span id="calSummary">Not connected</span><button id="calManage">Manage</button></div>
+            <div class="grp">Updates</div>
+            <div class="upd"><span id="updStatus"></span><button id="updCheck" class="solid">Check now</button></div>
+            <div class="grp">Agents: Allow or Deny from the notch</div>
+            <div class="upd"><span>Add the hook to Claude Code, Codex, Copilot CLI, Antigravity or Cursor (see README).
+                Tray menu: Copy agent hook.</span></div>
+            <div class="grp">Pinned shortcuts (up to 4: app path or link)</div>
+            <div id="scList"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="dz-wrap" id="dropZones" hidden>
+        <div class="dz" data-zone="tray"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M12 4v10m-4-4l4 4 4-4" />
+          </svg><b>File Tray</b><small>Keeps it handy until you quit</small></div>
+        <div class="dz" data-zone="copy"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8" y="8" width="12" height="12" rx="2" />
+            <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+          </svg><b>Quick copy</b><small id="dzCopyTo">Copies to Desktop</small></div>
+      </div>
+      <div class="sheet ask" id="askSheet" hidden role="dialog" aria-label="Permission request">
+        <div class="sheet-card">
+          <div class="sheet-h">
+            <button id="askBack" class="nb" title="Back to Home and keep waiting" aria-label="Back to Home"><svg
+                viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 5l-7 7 7 7" />
+              </svg></button>
+            <b id="askTitle">An agent wants to use a tool</b>
+            <small id="askCount"></small>
+          </div>
+          <div class="asksub" id="askCwd"></div>
+          <div class="ask-body">
+            <pre class="askdetail" id="askDetail" tabindex="0"></pre>
+            <div class="sheet-row askbtns stacked">
+              <button id="askAllow" class="solid">Allow</button>
+              <button id="askDeny">Deny</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sheet apps-sheet" id="appsSheet" hidden role="dialog" aria-label="All Applications">
+        <div class="sheet-card apps-card">
+          <div class="sheet-h apps-h">
+            <div class="apps-title">
+              <b>All Apps</b>
+              <span class="apps-count" id="appsCount" hidden></span>
+            </div>
+            <div class="apps-search-wrap">
+              <svg class="apps-search-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <input id="appsSearch" placeholder="Search" spellcheck="false" aria-label="Search apps">
+              <button id="appsSearchClear" class="apps-clear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path d="M8 8l8 8M16 8l-8 8" />
+                </svg></button>
+            </div>
+            <button id="appsClose" class="apps-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg></button>
+          </div>
+          <div class="apps-grid" id="appsGrid"></div>
+        </div>
+      </div>
+      <div class="sheet conn" id="connSheet" hidden role="dialog" aria-label="Wi-Fi and Bluetooth">
+        <div class="sheet-card conn-card">
+          <div class="sheet-h">
+            <div class="conn-tabs" role="tablist">
+              <button id="connTabWifi" class="conn-tab on" role="tab" aria-selected="true">Wi-Fi</button>
+              <button id="connTabBt" class="conn-tab" role="tab" aria-selected="false">Bluetooth</button>
+            </div>
+            <div class="conn-acts">
+              <button id="connRefresh" class="soft" title="Refresh">Refresh</button>
+              <button id="connClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg></button>
+            </div>
+          </div>
+          <div id="connWifiPane" class="conn-pane">
+            <div class="conn-list" id="wifiList"></div>
+          </div>
+          <div id="connBtPane" class="conn-pane" hidden>
+            <div class="conn-bt-bar">
+              <span>Bluetooth</span>
+              <div class="conn-bt-r">
+                <button id="btPairBtn" class="soft">Pair new…</button>
+                <button id="btToggleBtn" class="conn-switch" aria-pressed="false"
+                  aria-label="Toggle Bluetooth"><i></i></button>
+              </div>
+            </div>
+            <div class="conn-list" id="btList"></div>
+          </div>
+          <div class="msg" id="connMsg" role="status"></div>
+        </div>
+      </div>
+      <div class="sheet" id="connectSheet" hidden role="dialog" aria-label="Connect Calendar and Reminders">
+        <div class="sheet-card">
+          <div class="sheet-h"><b>Connect Calendar and Reminders</b><button id="sheetClose" aria-label="Close"><svg
+                viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg></button></div>
+          <p>Paste a calendar link (Google, Outlook or iCloud: the https or webcal address that ends in .ics) or choose
+            an .ics file. Your events and to-dos show up right away.</p>
+          <div class="sheet-row"><input id="calUrl" placeholder="https://... or webcal://..." spellcheck="false"><button
+              id="calAddBtn" class="solid">Connect</button></div>
+          <div class="sheet-row"><button id="calFileBtn">Choose .ics file...</button><span class="msg" id="calMsg"
+              role="status"></span></div>
+          <div class="srcs" id="calSources"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Second activity: a small black pill beside the notch (like the timer next to music on the iPhone) -->
+    <div class="notch-sec" id="notchSec" hidden role="button" tabindex="0" title="Switch to activity">
+      <span class="sec-icon" id="secIcon"></span>
+    </div>
+  </div>
+  <div id="hot" aria-hidden="true"></div>
+  <script src="../lib.js"></script>
+  <script src="renderer.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #04050a;
+    user-select: none;
+  }
+  canvas, video {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" hidden></canvas>
+<video id="v" autoplay loop muted playsinline hidden></video>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const kind = params.get('kind') || 'live';
+  const scene = params.get('scene') || 'aurora';
+  const src = params.get('src') || '';
+
+  if (kind === 'video' && src) {
+    const v = document.getElementById('v');
+    v.hidden = false;
+    v.src = src;
+    v.play().catch(() => {});
+    return;
+  }
+
+  const c = document.getElementById('c');
+  c.hidden = false;
+  const ctx = c.getContext('2d');
+  let w = 0, h = 0, raf = 0;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = c.width = Math.floor(window.innerWidth * dpr);
+    h = c.height = Math.floor(window.innerHeight * dpr);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const stars = Array.from({ length: 90 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.72,
+    r: 0.6 + Math.random() * 1.4,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  function drawNotchyGlow(t) {
+    ctx.fillStyle = '#030306';
+    ctx.fillRect(0, 0, w, h);
+
+    const g1 = ctx.createRadialGradient(
+      w * (0.5 + 0.14 * Math.sin(t * 0.45)),
+      h * 0.96,
+      h * 0.05,
+      w * 0.5,
+      h * 0.95,
+      w * 0.65
+    );
+    g1.addColorStop(0, 'rgba(196, 62, 168, 0.72)');
+    g1.addColorStop(0.38, 'rgba(116, 44, 178, 0.36)');
+    g1.addColorStop(0.75, 'rgba(28, 36, 98, 0.12)');
+    g1.addColorStop(1, 'rgba(3, 3, 6, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, w, h);
+
+    const g2 = ctx.createRadialGradient(
+      w * (0.28 + 0.18 * Math.cos(t * 0.33)),
+      h * 0.92,
+      10,
+      w * 0.3,
+      h * 0.92,
+      w * 0.42
+    );
+    g2.addColorStop(0, 'rgba(84, 154, 255, 0.34)');
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function drawAurora(t) {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#040916');
+    bg.addColorStop(0.6, '#05141a');
+    bg.addColorStop(1, '#02060a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    for (const s of stars) {
+      const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.phase));
+      ctx.fillStyle = `rgba(220,238,255,${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const bands = 3;
+    for (let b = 0; b < bands; b++) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let i = 0; i <= 48; i++) {
+        const u = i / 48;
+        const x = u * w;
+        const wave = Math.sin(u * 5.2 + t * (0.55 + b * 0.12) + b * 1.7) * h * 0.08
+                   + Math.cos(u * 9.0 - t * 0.4 + b) * h * 0.035;
+        const yTop = h * (0.18 + b * 0.08) + wave;
+        const yBot = yTop + h * (0.36 + 0.06 * Math.sin(u * 4 + t));
+        const col = b === 0 ? ['rgba(74, 222, 178, 0.24)', 'rgba(56, 189, 248, 0.08)']
+                  : b === 1 ? ['rgba(96, 165, 250, 0.26)', 'rgba(139, 92, 246, 0.06)']
+                            : ['rgba(52, 211, 153, 0.18)', 'rgba(14, 165, 233, 0.05)'];
+        const gr = ctx.createLinearGradient(x, yTop, x, yBot);
+        gr.addColorStop(0, 'rgba(0,0,0,0)');
+        gr.addColorStop(0.35, col[0]);
+        gr.addColorStop(0.75, col[1]);
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gr;
+        ctx.fillRect(x - w / 46, yTop, w / 22, yBot - yTop);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawWaves(t) {
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#090714');
+    bg.addColorStop(0.5, '#130b1c');
+    bg.addColorStop(1, '#070913');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const ribbons = [
+      { color: 'rgba(186, 104, 200, 0.36)', amp: 0.12, freq: 2.8, speed: 0.55, yOff: 0.44 },
+      { color: 'rgba(100, 149, 237, 0.32)', amp: 0.10, freq: 3.4, speed: -0.45, yOff: 0.52 },
+      { color: 'rgba(244, 114, 182, 0.28)', amp: 0.08, freq: 4.1, speed: 0.7, yOff: 0.58 },
+      { color: 'rgba(167, 139, 250, 0.26)', amp: 0.11, freq: 2.3, speed: -0.35, yOff: 0.48 }
+    ];
+    for (const r of ribbons) {
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const u = i / 64;
+        const x = u * w;
+        const y = h * r.yOff
+          + Math.sin(u * Math.PI * r.freq + t * r.speed) * h * r.amp
+          + Math.cos(u * Math.PI * 1.6 - t * 0.4) * h * 0.04;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.lineWidth = Math.max(4, h * 0.012);
+      ctx.strokeStyle = r.color;
+      ctx.shadowBlur = h * 0.05;
+      ctx.shadowColor = r.color;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function frame(now) {
+    const t = now * 0.001;
+    if (scene === 'notchy-glow') drawNotchyGlow(t);
+    else if (scene === 'waves') drawWaves(t);
+    else drawAurora(t);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

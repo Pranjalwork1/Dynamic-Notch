@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Notch Settings</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="settingsSnow" aria-hidden="true"></canvas>
+  <aside id="side">
+    <div class="brand"><img src="../assets/icon.png" alt="" width="30" height="30"><b>Dynamic Notch</b></div>
+    <label class="search"><input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search settings"></label>
+    <nav id="nav" aria-label="Settings sections"></nav>
+  </aside>
+  <main>
+    <header id="top">
+      <button id="back" class="nb" aria-label="Back" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="fwd" class="nb" aria-label="Forward" disabled><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <h1 id="title">General</h1>
+      <span class="grow"></span>
+      <button id="wmin" class="wb" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+      <button id="wclose" class="wb" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div id="page" tabindex="-1"></div>
+  </main>
+</div>
+<script src="settings.js"></script>
+</body>
+</html>

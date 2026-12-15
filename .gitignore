@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+*.zip
+.env
+.env.*
+heybuddy-keys.json
+.agents/
+.DS_Store
+Thumbs.db
+

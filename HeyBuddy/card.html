@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Hey Buddy</title>
+<link rel="stylesheet" href="card.css">
+</head>
+<body>
+  <div class="stage" id="stage">
+    <!-- Compact Command Bar (Listening / Thinking) -->
+    <form class="cmd-bar ring" id="cmdForm">
+      <div class="cmd-ic"><div class="ev"><i></i><i></i></div></div>
+      <input class="cmd-input" id="cmdInput" type="text" placeholder="Listening… (click to type)" autocomplete="off" spellcheck="false">
+      <div class="cmd-think"><span class="dots"><i></i><i></i><i></i></span><span id="thinkText">Thinking…</span></div>
+      <span class="wv" id="cmdWv"></span>
+      <button type="button" class="mic-pill" id="cmdMic" title="Toggle mic" aria-label="Toggle mic">
+        <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>
+      </button>
+      <button type="button" class="close-pill" id="cmdCancel" title="Close" aria-label="Close">✕</button>
+    </form>
+
+    <!-- Buddy Chip (style = chip) -->
+    <div class="chip ring" id="chip">
+      <div class="ev"><i></i><i></i></div>
+      <span class="chip-txt" id="chipText">Listening…</span>
+      <span class="wv" id="chipWv"></span>
+    </div>
+
+    <!-- Answer Card (Responding) -->
+    <div class="card" id="card">
+      <div class="tb">
+        <button type="button" id="closeBtn" aria-label="Close" title="Close">✕</button>
+        <button type="button" id="expandBtn" aria-label="Expand" title="Expand">⤢</button>
+      </div>
+      <div class="qb" id="qBubble"></div>
+      <h4 id="ansTitle">Buddy</h4>
+      <div class="ans-scroll"><p class="ans" id="ansBody"></p></div>
+      <div class="confirm-row" id="confirmRow" hidden>
+        <button type="button" class="confirm-chip" id="confirmBtn">Confirm</button>
+      </div>
+      <div class="src" id="srcRow"><span>3 sources</span><span>Web</span></div>
+      <form class="ask-row" id="askForm">
+        <button type="button" class="plus-btn" id="plusBtn" aria-label="New question" title="New question">+</button>
+        <input class="ask-input" id="askInput" type="text" placeholder="Ask Buddy" autocomplete="off" spellcheck="false">
+        <button type="submit" class="ask-mic" aria-label="Send or Speak" title="Ask Buddy">
+          <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+  <script src="audioCapture.js"></script>
+  <script src="card.js"></script>
+</body>
+</html>

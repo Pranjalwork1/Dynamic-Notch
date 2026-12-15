@@ -1,0 +1,11 @@
+# Template for a winget-pkgs submission (also needs a .yaml version file and a .locale.en-US.yaml). Fill in after publishing a release.
+PackageIdentifier: Pranjal.WinIsland
+PackageVersion: 1.1.0
+InstallerType: nullsoft
+Scope: user
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/REPLACE_WITH_GITHUB_USER/win-island/releases/download/v1.1.0/WinIsland-Setup-1.1.0.exe
+    InstallerSha256: REPLACE_WITH_SHA256_OF_THE_INSTALLER
+ManifestType: installer
+ManifestVersion: 1.6.0

@@ -1,0 +1,12 @@
+{
+  "version": "1.1.0",
+  "description": "WinIsland: a notch for Windows (music, timers, calendar, tray, mic mute, keep awake)",
+  "homepage": "https://github.com/REPLACE_WITH_GITHUB_USER/win-island",
+  "license": "MIT",
+  "url": "https://github.com/REPLACE_WITH_GITHUB_USER/win-island/releases/download/v1.1.0/WinIsland-Setup-1.1.0.exe",
+  "hash": "REPLACE_WITH_SHA256_OF_THE_INSTALLER",
+  "innosetup": false,
+  "installer": { "script": "Start-Process -Wait -FilePath \"$dir\\$fname\" -ArgumentList '/S'" },
+  "checkver": "github",
+  "autoupdate": { "url": "https://github.com/REPLACE_WITH_GITHUB_USER/win-island/releases/download/v$version/WinIsland-Setup-$version.exe" }
+}

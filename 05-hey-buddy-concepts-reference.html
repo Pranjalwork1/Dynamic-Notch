@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hey Buddy: voice assistant concepts for Dynamic Notch</title>
+<meta name="claude:search" content="Three interactive Apple Intelligence style concepts for Hey Buddy, a voice assistant inside the Dynamic Notch Windows app. Shows listening glow around the screen edges, a command bar, a top-right answer card, plus the speech, AI and web search stack to build it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ease:cubic-bezier(.28,.11,.32,1);--sp:cubic-bezier(.34,1.4,.5,1);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{background:#000;color:#f5f5f7;font-family:-apple-system,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:hidden}
+a{color:#2997ff;text-decoration:none}
+.hd{text-align:center;padding:90px 22px 34px}.hd .e{color:#bf5af2;font-size:21px;font-weight:600}.hd h1{font-size:clamp(46px,8vw,92px);font-weight:700;letter-spacing:-.045em;line-height:1.03;margin:8px auto 0;max-width:900px;background:linear-gradient(180deg,#fff 35%,#8e8e93);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hd p{font-size:clamp(18px,2.4vw,26px);color:#a1a1a6;max-width:660px;margin:18px auto 0;line-height:1.3;font-weight:500}
+.seg{display:flex;gap:4px;width:max-content;max-width:94vw;overflow-x:auto;margin:30px auto 26px;padding:5px;border-radius:99px;background:rgba(120,120,128,.26);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{font:500 14px inherit;font-family:inherit;color:#f5f5f7;background:transparent;border:0;border-radius:99px;padding:10px 18px;cursor:pointer;white-space:nowrap;transition:background .4s var(--ease),color .4s}.seg button.on{background:#f5f5f7;color:#000}
+.stage{max-width:1100px;margin:0 auto;padding:0 14px}
+.desk{position:relative;aspect-ratio:16/10;border-radius:26px;overflow:hidden;container-type:inline-size;background:radial-gradient(45% 55% at 12% 12%,#3b2b8f,transparent 70%),radial-gradient(40% 45% at 82% 25%,#1b4f7d,transparent 70%),radial-gradient(55% 60% at 18% 100%,#2557d6,transparent 70%),radial-gradient(50% 55% at 92% 95%,#8a2f63,transparent 70%),#0a0a2a;box-shadow:0 0 0 1px #222,0 40px 120px rgba(80,70,220,.25)}
+.win{position:absolute;left:12cqw;top:9cqw;width:46cqw;height:30cqw;border-radius:1.6cqw;background:repeating-linear-gradient(0deg,transparent 0 2.6cqw,rgba(255,255,255,.06) 2.6cqw 2.8cqw),rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.ev{display:flex;gap:.8cqw;align-items:center;justify-content:center;width:4.4cqw;height:2.2cqw;border-radius:.8cqw;background:#efe9d8;box-shadow:inset 0 0 0 .18cqw #000;flex:none}.ev i{width:.62cqw;height:1.05cqw;border-radius:.4cqw;background:#111;animation:bl 4.2s infinite;transition:transform .4s}
+@keyframes bl{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+[data-s=listen] .ev i{animation:look 1.8s ease-in-out infinite}[data-s=think] .ev i{transform:translateY(-.2cqw)}[data-s=answer] .ev i{animation:talk .5s ease-in-out infinite alternate}
+@keyframes look{0%,100%{transform:translateX(-.18cqw)}50%{transform:translateX(.18cqw)}}@keyframes talk{to{transform:scaleY(.55)}}
+/* edge glow */
+.glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity 1s var(--ease)}
+.glow::before,.glow::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:.35cqw;background:conic-gradient(from var(--a),#ff375f,#ff9f0a,#ffd60a,#30d158,#40c8e0,#0a84ff,#bf5af2,#ff375f);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 5s linear infinite}
+.glow::after{padding:2.6cqw;filter:blur(2.4cqw);opacity:.85}
+.glow i{position:absolute;width:34%;height:42%;filter:blur(4cqw);opacity:.5;animation:dr 6s ease-in-out infinite alternate}
+.glow i:nth-child(1){left:-8%;top:-10%;background:radial-gradient(#bf5af2,transparent 70%)}.glow i:nth-child(2){right:-8%;top:-10%;background:radial-gradient(#ff9f0a,transparent 70%);animation-delay:-2s}.glow i:nth-child(3){left:-8%;bottom:-10%;background:radial-gradient(#0a84ff,transparent 70%);animation-delay:-4s}.glow i:nth-child(4){right:-8%;bottom:-10%;background:radial-gradient(#ff375f,transparent 70%);animation-delay:-1s}
+@keyframes spin{to{--a:360deg}}@keyframes dr{to{transform:translate(2cqw,1.4cqw) scale(1.15)}}
+.desk[data-g] .glow{opacity:calc(.5 + var(--lv,0)*.5)}
+.desk[data-c=B] .glow{display:none}.desk[data-c=C] .glow::before,.desk[data-c=C] .glow::after,.desk[data-c=C] .glow i:not(:nth-child(2)){display:none}
+/* ring */
+.ring{position:relative}.ring::before,.ring::after{content:"";position:absolute;inset:-.3cqw;border-radius:inherit;padding:.3cqw;background:conic-gradient(from var(--a),#ff375f,#ff9f0a,#ffd60a,#30d158,#40c8e0,#0a84ff,#bf5af2,#ff375f);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 4s linear infinite;opacity:0;transition:opacity .6s;pointer-events:none}.ring::after{filter:blur(.9cqw);padding:.7cqw}
+.desk[data-g] .ring::before{opacity:1}.desk[data-g] .ring::after{opacity:.8}
+/* notch */
+.nt2{position:absolute;left:50%;top:0;transform:translateX(-50%);width:11cqw;height:3.4cqw;background:#000;border-radius:0 0 1.8cqw 1.8cqw;z-index:6;transition:width .8s var(--sp),height .8s var(--sp),border-radius .8s var(--sp)}
+.nt2>.ev{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:left .6s var(--sp),top .6s var(--sp),transform .6s var(--sp)}
+.nl{position:absolute;inset:0;display:flex;opacity:0;filter:blur(10px);transform:scale(.94);transition:opacity .25s,filter .25s,transform .25s;font-size:1.25cqw;pointer-events:none}
+.desk[data-c=B][data-s=listen] .nt2{width:30cqw;height:5cqw;border-radius:0 0 2.5cqw 2.5cqw}.desk[data-c=B][data-s=think] .nt2{width:26cqw;height:5cqw;border-radius:0 0 2.5cqw 2.5cqw}.desk[data-c=B][data-s=answer] .nt2{width:46cqw;height:21cqw;border-radius:0 0 4cqw 4cqw}
+.desk[data-c=B]:not([data-s=idle]) .nt2>.ev{left:3.4cqw;top:2.5cqw}.desk[data-c=B][data-s=answer] .nt2>.ev{top:2.6cqw}
+.desk[data-c=B][data-s=listen] .l1,.desk[data-c=B][data-s=think] .l2,.desk[data-c=B][data-s=answer] .l3{opacity:1;filter:none;transform:none;transition:opacity .5s .25s,filter .5s .25s,transform .6s .25s var(--sp)}
+.l1,.l2{align-items:center;padding:0 2cqw 0 7.6cqw;gap:1.2cqw}.l1 .tr{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l2{color:#d1d1d6}
+.l3{flex-direction:column;padding:6cqw 3cqw 2cqw;gap:1.2cqw}.l3 .ans{font-size:1.45cqw;line-height:1.45;color:#f2f2f7}
+.tr:empty::before{content:"Listening…";color:#8e8e93}
+.wv{display:flex;gap:.28cqw;align-items:center;height:2.4cqw}.wv i{display:block;width:.28cqw;height:30%;border-radius:.2cqw;background:#fff;transition:height .12s}
+.src{display:flex;gap:.8cqw;margin-top:auto}.src span{font-size:1cqw;padding:.5cqw 1cqw;border-radius:99px;background:rgba(255,255,255,.14);color:#d1d1d6}
+.l3 .wv{position:absolute;right:3cqw;top:2.6cqw}
+.dots i{display:inline-block;width:.6cqw;height:.6cqw;border-radius:50%;background:#fff;margin-right:.4cqw;animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dt{50%{opacity:.25;transform:translateY(-.3cqw)}}
+/* bar (concept A) */
+.bar{position:absolute;left:50%;bottom:5cqw;width:38cqw;height:4.6cqw;border-radius:99px;background:rgba(22,22,28,.74);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 2cqw 5cqw rgba(0,0,0,.4);display:none;align-items:center;gap:1.2cqw;padding:0 1.6cqw 0 1cqw;font-size:1.4cqw;z-index:5;transform:translate(-50%,3cqw) scale(.94);opacity:0;transition:opacity .5s,transform .7s var(--sp)}
+.bar .ic{width:3cqw;height:3cqw;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;flex:none}.bar .ic .ev{transform:scale(.55)}
+.bar .tr{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .st{display:none;flex:1;color:#d1d1d6}.bar .st::after{content:" ";}
+.desk[data-c=A] .bar{display:flex}.desk[data-c=A][data-s=listen] .bar,.desk[data-c=A][data-s=think] .bar{opacity:1;transform:translate(-50%,0)}
+.desk[data-s=think] .bar .tr,.desk[data-s=think] .chip .tr{display:none}.desk[data-s=think] .bar .st,.desk[data-s=think] .chip .st{display:block}
+/* chip (concept C) */
+.chip{position:absolute;top:2.4cqw;right:2.4cqw;height:5cqw;border-radius:99px;background:rgba(18,18,22,.8);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:none;align-items:center;gap:1.1cqw;padding:0 1.8cqw 0 1cqw;font-size:1.3cqw;z-index:5;opacity:0;transform:translateY(-2cqw) scale(.9);transition:opacity .5s,transform .7s var(--sp);max-width:30cqw}
+.chip .tr{max-width:16cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip .st,.chip .sp{display:none;color:#d1d1d6}
+.desk[data-c=C] .chip{display:flex}.desk[data-c=C]:not([data-s=idle]) .chip{opacity:1;transform:none}.desk[data-s=answer] .chip .tr{display:none}.desk[data-s=answer] .chip .sp{display:block}
+/* answer card (A + C) */
+.card{position:absolute;top:5cqw;right:2.4cqw;width:27cqw;border-radius:2.6cqw;background:rgba(24,24,30,.74);backdrop-filter:blur(40px) saturate(160%);-webkit-backdrop-filter:blur(40px) saturate(160%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 3cqw 8cqw rgba(0,0,0,.45);padding:1.6cqw;display:none;opacity:0;transform:translateX(6cqw) scale(.94);transform-origin:100% 0;transition:opacity .5s,transform .8s var(--sp);z-index:5;font-size:1.15cqw}
+.desk[data-c=C] .card{top:8.6cqw}.desk[data-c=A] .card,.desk[data-c=C] .card{display:block}.desk[data-s=answer] .card{opacity:1;transform:none}
+.card .tb{display:flex;justify-content:space-between;margin-bottom:1.2cqw}.card .tb b{width:2.6cqw;height:2.6cqw;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:1.2cqw;font-weight:500}
+.card .qb{margin-left:auto;max-width:78%;background:rgba(255,255,255,.14);padding:.9cqw 1.3cqw;border-radius:1.6cqw;line-height:1.35;margin-bottom:1.4cqw}
+.card .ans{line-height:1.5;color:#f2f2f7;min-height:8cqw}.card h4{font-size:1.9cqw;letter-spacing:-.02em;margin-bottom:.8cqw}
+.card .src{margin:1.2cqw 0 1.4cqw}.card .src span{font-size:.95cqw}
+.card .in{display:flex;align-items:center;gap:1cqw;padding:.9cqw 1.2cqw;border-radius:99px;background:rgba(255,255,255,.1);color:#8e8e93}.card .in em{margin-left:auto;font-style:normal;color:#fff;background:#0a84ff;border-radius:50%;width:2cqw;height:2cqw;display:grid;place-items:center;font-size:1cqw}
+.ctl{display:flex;gap:14px;justify-content:center;align-items:center;margin:26px 0 8px}.btn{display:inline-block;background:#0071e3;color:#fff;border-radius:980px;padding:12px 22px;font-size:17px;border:0;cursor:pointer;font-family:inherit}.ln{background:none;border:0;color:#2997ff;font-size:17px;cursor:pointer;font-family:inherit}
+.desc{max-width:720px;margin:22px auto 0;padding:0 22px;text-align:center}.desc h3{font-size:28px;letter-spacing:-.03em}.desc p{color:#a1a1a6;font-size:18px;line-height:1.45;margin-top:10px}
+section{padding:110px 22px;text-align:center}section.alt{background:#101010}.in2{max-width:1024px;margin:0 auto}
+.eb{font-size:21px;font-weight:600;color:#ff9f0a}h2{font-size:clamp(34px,5.5vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1.07;max-width:800px;margin:6px auto 0}.sub{font-size:clamp(18px,2.2vw,24px);color:#a1a1a6;max-width:660px;margin:16px auto 0;line-height:1.3;font-weight:500}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-top:60px;text-align:left}.k{background:#1c1c1e;border-radius:28px;padding:32px}.k small{font-size:13px;font-weight:600;color:#ff9f0a;letter-spacing:.04em;text-transform:uppercase}.k h3{font-size:26px;letter-spacing:-.025em;margin:8px 0 10px}.k p{color:#a1a1a6;font-size:16px;line-height:1.45}.k ul{margin:14px 0 0;padding:0;list-style:none}.k li{padding:9px 0;border-top:1px solid #2c2c2e;font-size:15px;color:#d1d1d6}.k li b{color:#fff}.k li.r{color:#30d158}
+.flow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:50px}.flow span{padding:14px 22px;border-radius:99px;background:#1c1c1e;font-size:17px;font-weight:600;box-shadow:inset 0 0 0 1px #2c2c2e}.flow i{color:#6e6e73;font-style:normal;font-size:22px}
+.rec{max-width:760px;margin:46px auto 0;text-align:left;background:linear-gradient(135deg,#1b1b3a,#2a1236);border-radius:30px;padding:36px;line-height:1.5;font-size:18px;color:#e5e5ea}.rec b{color:#fff}
+footer{padding:30px 22px 60px;text-align:center;font-size:12px;color:#6e6e73}
+@media(max-width:700px){.card{width:34cqw;font-size:1.5cqw}}
+@media(prefers-reduced-motion:reduce){.desk *,.desk::before{animation:none!important}}
+</style></head><body>
+<header class="hd"><p class="e">Dynamic Notch</p><h1>Say “Hey Buddy.”</h1><p>A voice assistant that lives in your notch. It listens, searches the web, and answers. Three ways it could look.</p>
+<div class="seg" id="sg"><button class="on" data-c="A">A · Edge Glow</button><button data-c="B">B · Notch Island</button><button data-c="C">C · Buddy Chip</button></div></header>
+<div class="stage"><div class="desk" id="dk" data-c="A" data-s="idle">
+<div class="win"></div>
+<div class="glow"><i></i><i></i><i></i><i></i></div>
+<div class="nt2 ring"><div class="ev"><i></i><i></i></div>
+ <div class="nl l1"><span class="wv"></span><span class="tr"></span></div>
+ <div class="nl l2"><span class="dots"><i></i><i></i><i></i></span>Searching the web…</div>
+ <div class="nl l3"><p class="ans"></p><div class="src"><span>3 sources</span><span>Web</span></div><span class="wv"></span></div></div>
+<div class="bar ring"><div class="ic"><div class="ev"><i></i><i></i></div></div><span class="tr"></span><span class="st">Searching the web…</span><span class="wv"></span></div>
+<div class="chip ring"><div class="ev"><i></i><i></i></div><span class="tr"></span><span class="st">Searching the web…</span><span class="sp">Buddy is answering</span><span class="wv"></span></div>
+<div class="card"><div class="tb"><b>✕</b><b>⤢</b></div><div class="qb qq"></div><h4>Plan a study week</h4><p class="ans"></p><div class="src"><span>3 sources</span><span>Web</span></div><div class="in">+ Ask Buddy <em>🎙</em></div></div>
+</div></div>
+<div class="ctl"><button class="btn" id="go">Say “Hey Buddy”</button></div>
+<div class="desc"><h3 id="dt"></h3><p id="dp"></p></div>
+
+<section class="alt" style="margin-top:90px"><div class="in2"><p class="eb">How to build it.</p><h2>The stack behind “Hey Buddy.”</h2><p class="sub">Five pieces. Most have a free tier or an open-source option. Check current pricing and licences before you ship.</p>
+<div class="g">
+<div class="k"><small>1 · Wake word</small><h3>Hears “Hey Buddy”</h3><p>Runs on-device so nothing leaves the PC until the wake word fires.</p><ul><li><b>Picovoice Porcupine</b> · train a custom “Hey Buddy” phrase</li><li><b>openWakeWord</b> · open source, train your own</li></ul></div>
+<div class="k"><small>2 · Speech to text</small><h3>Understands you</h3><p>Turns the question into text, ideally with partial results so the words appear as you speak.</p><ul><li><b>Windows speech recognition</b> · built in, no download</li><li><b>Whisper</b> (whisper.cpp / faster-whisper) · local, accurate</li><li><b>Deepgram, Azure Speech</b> · cloud, streaming</li></ul></div>
+<div class="k"><small>3 · The brain</small><h3>Thinks and uses tools</h3><p>An LLM with tool calling decides when to search, open an app, or set a timer.</p><ul><li><b>Gemini API</b> · tool calling plus Google Search grounding</li><li><b>Claude API</b> · strong tool use and writing</li><li><b>Ollama</b> · fully local models</li></ul></div>
+<div class="k"><small>4 · Web search</small><h3>Looks it up</h3><p>Fetch live results and sources to show in the answer card.</p><ul><li><b>Gemini grounding</b> · search built into one call</li><li><b>Tavily, Brave Search API, Exa</b> · search APIs made for agents</li></ul></div>
+<div class="k"><small>5 · Voice</small><h3>Speaks back</h3><p>Reads the answer aloud while the buddy’s eyes animate.</p><ul><li><b>Windows neural voices</b> · built in</li><li><b>Piper</b> · open source, runs locally</li><li><b>ElevenLabs</b> · most natural, paid</li></ul></div>
+<div class="k"><small>Agents</small><h3>Make it do things</h3><p>Give the LLM tools: web_search, open_app, set_timer, add_event, clipboard. Your existing widgets become its hands.</p><ul><li><b>Native tool calling</b> in Gemini or Claude</li><li><b>LangGraph / uAgents</b> · for multi-step tasks</li></ul></div></div>
+<div class="flow"><span>Wake word</span><i>→</i><span>Speech to text</span><i>→</i><span>LLM + tools</span><i>→</i><span>Web search</span><i>→</i><span>Answer card + voice</span></div>
+<div class="rec"><b>My recommendation.</b> Start with Porcupine for the wake word, Windows or Whisper for speech, and the Gemini API with search grounding for the brain. That is one API for thinking and searching. Add voice replies last. Always show a clear mic indicator, and send audio only after the wake word. For the look, I’d ship <b>Concept A’s edge glow and answer card</b>, with <b>Concept B’s notch morph</b> for quick feedback.</div></div></section>
+<footer>Concept demo. Sample question and answer. Not affiliated with Apple Inc. Siri and Apple Intelligence are trademarks of Apple Inc.</footer>
+<script>
+const dk=document.getElementById('dk'),Q="What's a good way to plan a study week?",A="Start by blocking your fixed commitments. Then give each subject two focused sessions of 45 to 60 minutes, put the hardest topic in your best energy window, and keep one slot free for revision.";
+const $=s=>dk.querySelectorAll(s),sl=ms=>new Promise(r=>setTimeout(r,ms));let tk=0,lv=0,tg=.1;
+$('.qq').forEach(e=>e.textContent=Q);$('.wv').forEach(w=>w.innerHTML='<i></i>'.repeat(9));
+const D={A:['Edge Glow','The whole screen lights up like Apple Intelligence on Mac while Buddy listens. A command bar rises from the bottom, and the answer slides in as a card at the top right.'],B:['Notch Island','No screen takeover. The notch itself becomes the assistant: the buddy looks at you, the notch stretches into a listening pill, then grows into an answer panel, like Dynamic Island.'],C:['Buddy Chip','A small frosted chip with the buddy’s face appears at the top right, shows live captions, and drops the answer card beneath it. The quietest option for work all day.']};
+function set(s){dk.dataset.s=s;if(s==='idle'||s==='done')delete dk.dataset.g;else dk.dataset.g=1;tg=s==='listen'?1:s==='answer'?.55:.12}
+async function run(){const k=++tk,ok=()=>k===tk;delete dk.dataset.d;$('.tr,.ans').forEach(e=>e.textContent='');set('idle');await sl(600);if(!ok())return;set('listen');await sl(900);
+for(let i=1;i<=Q.length&&ok();i++){$('.tr').forEach(e=>e.textContent=Q.slice(0,i));await sl(48)}if(!ok())return;await sl(500);set('think');await sl(1700);if(!ok())return;
+set('answer');const w=A.split(' ');for(let i=1;i<=w.length&&ok();i++){$('.ans').forEach(e=>e.textContent=w.slice(0,i).join(' '));await sl(70)}if(!ok())return;await sl(500);delete dk.dataset.g;tg=.1}
+setInterval(()=>{lv+=((tg*(.5+Math.random()*.5))-lv)*.45;dk.style.setProperty('--lv',lv.toFixed(2));$('.wv').forEach(w=>[...w.children].forEach((b,i)=>b.style.height=(14+Math.random()*86*lv*(1-Math.abs(i-4)*.08))+'%'))},90);
+function pick(c){dk.dataset.c=c;document.querySelectorAll('#sg button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));dt.textContent=D[c][0];dp.textContent=D[c][1];run()}
+document.querySelectorAll('#sg button').forEach(b=>b.onclick=()=>pick(b.dataset.c));go.onclick=run;
+dt.textContent=D.A[0];dp.textContent=D.A[1];let st=0;new IntersectionObserver(e=>{if(e[0].isIntersecting&&!st){st=1;run()}},{threshold:.5}).observe(dk);
+</script></body></html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 96" width="990" height="288">
+  <g transform="translate(8 8) scale(.6875)">
+  <defs>
+    <linearGradient id="dlT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34343d"/><stop offset=".5" stop-color="#15151a"/><stop offset="1" stop-color="#07070a"/></linearGradient>
+    <linearGradient id="dlR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+    <linearGradient id="dlC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9ff" stop-opacity=".30"/><stop offset=".7" stop-color="#b9a8ff" stop-opacity=".09"/><stop offset="1" stop-color="#b9a8ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="dlL" gradientUnits="userSpaceOnUse" x1="32" y1="0" x2="96" y2="0"><stop offset="0" stop-color="#6fe3f7"/><stop offset=".5" stop-color="#a08bff"/><stop offset="1" stop-color="#ffb08e"/></linearGradient>
+    <radialGradient id="dlS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="dlB" filterUnits="userSpaceOnUse" x="14" y="70" width="100" height="40"><feGaussianBlur stdDeviation="4.5"/></filter>
+    <clipPath id="dlK"><rect width="128" height="128" rx="30"/></clipPath>
+  </defs>
+  <g clip-path="url(#dlK)">
+    <rect width="128" height="128" fill="url(#dlT)"/>
+    <path d="M50 20H78L106 90H22Z" fill="url(#dlC)"/>
+    <path d="M32 90H96" stroke="url(#dlL)" stroke-width="9" stroke-linecap="round" filter="url(#dlB)" opacity=".85"/>
+    <path d="M32 90H96" stroke="url(#dlL)" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="64" cy="90" rx="17" ry="4" fill="url(#dlS)"/>
+    <path d="M47 105H81" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"/>
+    <path d="M44 -1V6A14 14 0 0 0 58 20H70A14 14 0 0 0 84 6V-1Z" fill="#000"/>
+    <path d="M44 6A14 14 0 0 0 58 20H70A14 14 0 0 0 84 6" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>
+  </g>
+  <rect x=".5" y=".5" width="127" height="127" rx="29.5" fill="none" stroke="url(#dlR)"/>
+  </g>
+  <text x="104" y="60" font-family="'SF Pro Display','Inter Display','Inter','Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="600" letter-spacing="-.9" fill="#15151a">Dynamic<tspan font-weight="400" fill="#55555f"> Notch</tspan></text>
+</svg>

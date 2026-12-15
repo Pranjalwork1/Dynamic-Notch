@@ -1,0 +1,371 @@
+@property --a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --ease: cubic-bezier(.28, .11, .32, 1);
+  --sp: cubic-bezier(.34, 1.4, .5, 1);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body {
+  background: transparent;
+  color: #f5f5f7;
+  font-family: -apple-system, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+.stage {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+/* Buddy eyes (reused look, state-driven) */
+.ev {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: #efe9d8;
+  box-shadow: inset 0 0 0 1.5px #000;
+  flex: none;
+}
+.ev i {
+  display: block;
+  width: 5px;
+  height: 9px;
+  border-radius: 3px;
+  background: #111;
+  transform-origin: 50% 50%;
+  animation: bl 4.2s infinite;
+  transition: transform .35s var(--ease);
+}
+@keyframes bl {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(.1); }
+}
+body[data-state="Listening"] .ev i { animation: look 1.8s ease-in-out infinite; }
+body[data-state="Thinking"] .ev i { animation: none; transform: translateY(-2px); }
+body[data-state="Responding"] .ev i { animation: talk .45s ease-in-out infinite alternate; }
+@keyframes look {
+  0%, 100% { transform: translateX(-1.8px); }
+  50% { transform: translateX(1.8px); }
+}
+@keyframes talk {
+  to { transform: scaleY(calc(.95 - var(--lv, .35) * .45)); }
+}
+
+/* Rotating Apple Intelligence rainbow gradient ring (soft inward + outward bloom) */
+.ring { position: relative; }
+.ring::before,
+.ring::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--a), #ff375f, #ff9f0a, #ffd60a, #30d158, #40c8e0, #0a84ff, #bf5af2, #ff375f);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: spin 4.5s linear infinite;
+  pointer-events: none;
+}
+.ring::after {
+  inset: -5px;
+  filter: blur(11px);
+  padding: 7px;
+  opacity: .78;
+}
+@keyframes spin { to { --a: 360deg; } }
+
+/* Waveform */
+.wv {
+  display: flex;
+  gap: 2.5px;
+  align-items: center;
+  height: 18px;
+  flex: none;
+}
+.wv i {
+  display: block;
+  width: 2.5px;
+  height: 28%;
+  border-radius: 2px;
+  background: #fff;
+  transition: height .12s;
+}
+
+/* Pulsing dots */
+.dots i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  margin-right: 4px;
+  animation: dt 1s infinite;
+}
+.dots i:nth-child(2) { animation-delay: .15s; }
+.dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dt { 50% { opacity: .25; transform: translateY(-2.5px); } }
+
+/* Compact Command Bar (Apple Intelligence pill) */
+.cmd-bar {
+  width: 100%;
+  height: 54px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(30, 30, 36, 0.94), rgba(18, 18, 22, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 18px rgba(191, 90, 242, 0.12), 0 18px 42px rgba(0, 0, 0, 0.55);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 8px;
+  opacity: 0;
+  transform: translateY(-8px) scale(.97);
+  transition: opacity .32s var(--ease), transform .45s var(--sp);
+}
+.cmd-bar.show {
+  display: flex;
+  opacity: 1;
+  transform: none;
+}
+.cmd-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.cmd-ic .ev { transform: scale(.74); }
+.cmd-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #f5f5f7;
+  font-size: 14px;
+  font-family: inherit;
+}
+.cmd-input::placeholder { color: #8e8e93; }
+.cmd-think {
+  display: none;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #d1d1d6;
+}
+body[data-state="Thinking"] .cmd-input { display: none; }
+body[data-state="Thinking"] .cmd-think { display: flex; }
+
+.mic-pill, .close-pill {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  font-size: 13px;
+}
+.mic-pill:hover, .close-pill:hover { background: rgba(255, 255, 255, 0.2); }
+.mic-pill.muted { background: rgba(255, 59, 48, 0.28); color: #ff6961; }
+.mic-pill svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* Buddy Chip (style = chip) */
+.chip {
+  height: 52px;
+  max-width: 100%;
+  border-radius: 999px;
+  background: rgba(24, 24, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 10px;
+  font-size: 13.5px;
+}
+.chip.show { display: flex; }
+.chip .chip-txt {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #e5e5ea;
+}
+
+/* Answer Card (Apple macOS Siri card) */
+.card {
+  width: 100%;
+  border-radius: 34px;
+  background: linear-gradient(180deg, rgba(28, 28, 34, 0.95), rgba(18, 18, 22, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 58px rgba(0, 0, 0, 0.58);
+  padding: 18px;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  transform: translateX(24px) scale(.94);
+  transform-origin: 100% 0;
+  transition: opacity .45s var(--ease), transform .75s var(--sp);
+}
+.card.show {
+  display: flex;
+  opacity: 1;
+  transform: none;
+}
+.tb {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tb button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f5f5f7;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+.tb button:hover { background: rgba(255, 255, 255, 0.2); }
+
+.qb {
+  align-self: flex-end;
+  max-width: 80%;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 10px 14px;
+  border-radius: 18px 18px 6px 18px;
+  font-size: 13.5px;
+  line-height: 1.38;
+  color: #f5f5f7;
+  user-select: text;
+}
+.card h4 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+.ans-scroll {
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.ans-scroll::-webkit-scrollbar { width: 4px; }
+.ans-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 99px; }
+body[data-expanded="1"] .ans-scroll { max-height: 380px; }
+
+.ans {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #f2f2f7;
+  user-select: text;
+}
+.src {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.src span {
+  font-size: 11.5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  color: #d1d1d6;
+}
+.confirm-row[hidden] { display: none; }
+.confirm-row { display: flex; gap: 8px; }
+.confirm-chip {
+  border: 1px solid rgba(48, 209, 88, 0.5);
+  background: rgba(48, 209, 88, 0.2);
+  color: #dfffe8;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.confirm-chip:hover { background: rgba(48, 209, 88, 0.34); }
+.ask-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.plus-btn {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: #a1a1a6;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ask-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  font-size: 13.5px;
+  font-family: inherit;
+}
+.ask-input::placeholder { color: #8e8e93; }
+.ask-mic {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: #0a84ff;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.ask-mic:hover { background: #2693ff; }
+.ask-mic svg { width: 14px; height: 14px; fill: currentColor; }
+
+/* Reduce Motion */
+body[data-reduce="1"] *,
+body[data-reduce="1"] *::before,
+body[data-reduce="1"] *::after {
+  animation: none !important;
+  transition-duration: .15s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: .15s !important;
+  }
+}
